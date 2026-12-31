@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TeknőCuki – My Little Turtle 🌸</title><meta name="claude:search" content="Magyar nyelvű, pasztell színű virtuális teknős-gondozó játék kisgyerekeknek, Tamagotchi-szerű. Etetni, fürdetni, altatni és szeretgetni lehet a teknőst, mini játékokkal csillagokat gyűjteni, és a boltban ruhákat, bútorokat venni.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:ui-rounded,"SF Pro Rounded","Chalkboard SE","Comic Sans MS",sans-serif;background:linear-gradient(160deg,#ffd9ec,#e6dcff,#d5f7e8);min-height:100vh;color:#6b3f73;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#app{max-width:520px;margin:auto;padding:calc(8px + env(safe-area-inset-top)) 10px 20px}
+h1{text-align:center;font-size:1.5rem;color:#d4569b;text-shadow:0 2px #fff}
+button{font:inherit;color:inherit;border:0;border-radius:20px;background:#fff;padding:9px 13px;box-shadow:0 4px #e5b7dc;cursor:pointer;margin:3px}
+button:active{transform:translateY(3px);box-shadow:0 1px #e5b7dc}button:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+.card{background:#fffaf2e0;border-radius:26px;padding:12px;margin:8px 0;text-align:center}
+#stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:.75rem}
+.bar{height:9px;border-radius:9px;background:#eee0f3;overflow:hidden}.bar i{display:block;height:100%;transition:width .5s}
+#room{position:relative;height:370px;border-radius:30px;overflow:hidden;border:5px solid #fff;margin:8px 0}
+#floor{position:absolute;bottom:0;width:100%;height:30%}
+.d{position:absolute;line-height:1}
+#pet{position:absolute;left:50%;bottom:20px;width:270px;margin-left:-135px;cursor:pointer;animation:breathe 3s infinite}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+#pet.jump{animation:jump .6s 3}#pet.dance{animation:dance .7s 4}#pet.spin{animation:spin 1s 2}
+@keyframes breathe{50%{transform:translateY(-4px)}}@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes jump{50%{transform:translateY(-70px)}}@keyframes dance{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}@keyframes spin{to{transform:rotateY(360deg)}}
+@keyframes up{to{transform:translateY(-200px);opacity:0}}@keyframes fall{to{top:100%}}
+.fx{position:absolute;font-size:2rem;animation:up 1.8s forwards;pointer-events:none}
+#say{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#fff;border-radius:20px;padding:7px 14px;white-space:nowrap;font-size:.85rem;z-index:3}
+#night{position:absolute;inset:0;background:#2b206099;pointer-events:none}
+#tub{position:absolute;bottom:8px;left:12%;width:76%;height:105px;background:#fff;border:5px solid #b9a5ee;border-radius:15px 15px 70px 70px;text-align:center;font-size:2rem;z-index:2}
+#modal{position:fixed;inset:0;background:#6b3f7388;display:none;align-items:center;justify-content:center;padding:10px;z-index:9}
+#box{background:#fff5fb;border-radius:28px;padding:14px;width:100%;max-width:440px;max-height:92vh;overflow:auto;text-align:center}
+.grid{display:grid;gap:7px;grid-template-columns:repeat(3,1fr)}.grid button{margin:0;min-height:66px}
+.g4{grid-template-columns:repeat(4,1fr);font-size:1.7rem}.sel{background:#ffd1ea}.ok{background:#cdf5df}
+#sky{position:relative;height:320px;background:#3d3478;border-radius:20px;overflow:hidden}
+#sky span{position:absolute;top:-40px;font-size:2.2rem;padding:6px;animation:fall 3s linear forwards;cursor:pointer}
+input{font:inherit;padding:10px;border-radius:20px;border:3px solid #e5b7dc;text-align:center;max-width:100%}
+@media(prefers-reduced-motion:reduce){#pet,.eye{animation:none}}
+#app{padding-bottom:100px}
+h1{background:linear-gradient(90deg,#ff7eb9,#b98bea);color:#fff;border-radius:30px;padding:7px;border:4px solid #fff;text-shadow:0 2px #a0447f}
+.card{box-shadow:0 6px 18px #b98bea44;border:3px solid #fff}
+#stats{grid-template-columns:repeat(6,1fr);padding:8px}
+.ring{width:46px;height:46px;margin:auto;border-radius:50%;display:grid;place-items:center}
+.ring b{width:36px;height:36px;background:#fff;border-radius:50%;display:grid;place-items:center;font-size:20px}
+.low{animation:pulse .8s infinite}@keyframes pulse{50%{transform:scale(1.18)}}
+#nav{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:auto;flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;background:#fff;border-radius:28px 28px 0 0;padding:8px 4px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -5px 20px #a0447f33;z-index:5}
+#nav button{flex:0 0 62px;margin:2px;padding:6px 0;font-size:.62rem;background:linear-gradient(#fff,#ffe3f2);border-radius:18px}
+#nav span{display:block;font-size:1.7rem}
+.drag{touch-action:none;cursor:grab;font-size:2.4rem;width:70px;height:70px;padding:0;border-radius:50%;background:radial-gradient(#fff,#ffe0f1)}
+.ghost{position:fixed;font-size:4rem;transform:translate(-50%,-60%);pointer-events:none;z-index:20;filter:drop-shadow(0 8px 5px #0004)}
+#pet{touch-action:none}.eye{translate:var(--ex,0) var(--ey,0)}
+#pet.chew{animation:chew .3s 5}@keyframes chew{50%{transform:scale(1.06,.91)}}
+.bit{position:fixed;pointer-events:none;z-index:19;font-size:1.5rem;animation:up 1s forwards}
+#room{box-shadow:inset 0 0 50px #6b3f7355,0 12px 25px #6b3f7355}
+#room::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 35%,#fff5 0,transparent 45%,#4b256022 100%)}
+#floor{background-image:repeating-conic-gradient(from -60deg at 50% -60%,#0000 0 6deg,#00000014 6deg 12deg),linear-gradient(#0003,#0000 30%,#fff3)!important;border-top:7px solid #ffffffcc}
+.d{filter:drop-shadow(4px 7px 3px #0004)}.d[style*="border-radius"]{box-shadow:inset 0 9px 12px #fff8,inset 0 -12px 14px #0002,0 8px 8px #0003}
+button{background-image:linear-gradient(#fff,#fff0 45%,#d9569b22);box-shadow:0 5px #d98ec4,0 9px 12px #6b3f7333,inset 0 2px #fff}
+.card{box-shadow:0 10px 22px #6b3f7333,inset 0 3px #fff}.ring{box-shadow:0 4px 7px #0003,inset 0 3px 4px #fff9}
+.ring b{box-shadow:inset 0 -4px 6px #0002}</style></head><body><div id="app"></div><div id="modal"><div id="box"></div></div>
+<script>
+const $=s=>document.querySelector(s),KEY='teknocuki1',pick=a=>a[Math.random()*a.length|0],mix=a=>a.sort(()=>Math.random()-.5),today=()=>new Date().toDateString();
+const SLOTS={dress:'👗 Ruhák',bow:'🎀 Masnik',hat:'👒 Kalapok',glasses:'🕶️ Szemüvegek',shoes:'👟 Cipők',shell:'✨ Páncéldíszek',toy:'🧸 Játékok',bed:'🛏️ Ágyak',rug:'🟣 Szőnyegek',plant:'🪴 Növények',lamp:'💡 Lámpák',window:'🪟 Ablakdíszek',wall:'🎨 Falszín',floor:'🟫 Padlószín'};
+// slot|ikon vagy szín|név|ár|szint
+const ITEMS=`dress|#ff8cc6|Rózsaszín ruci|30|1
+dress|#a98bf0|Levendula ruci|45|2
+bow|🎀|Masni|15|1
+bow|🌸|Virágcsat|25|2
+hat|👒|Nyári kalap|30|1
+hat|👑|Korona|100|4
+hat|🎩|Cilinder|50|3
+glasses|👓|Okos szemüveg|20|1
+glasses|🕶️|Napszemüveg|30|2
+shoes|👟|Tornacipő|25|1
+shoes|🩰|Balettcipő|40|2
+shell|⭐|Csillagdísz|20|1
+shell|💖|Szívdísz|35|2
+shell|🌈|Szivárvány|60|3
+toy|⚽|Labda|0|1
+toy|🧸|Plüssmackó|20|1
+toy|🪁|Sárkány|40|2
+bed|#f7a8cf|Rózsaszín ágy|0|1
+bed|#8fdcc0|Menta ágy|40|1
+bed|#b9a5ee|Álomágy|80|3
+rug|#f9c6e0|Rózsa szőnyeg|0|1
+rug|#fff0a8|Napsárga szőnyeg|20|1
+plant|🪴|Cserepes növény|0|1
+plant|🌷|Tulipán|20|1
+plant|🌵|Kaktusz|30|2
+lamp|🏮|Lampion|0|1
+lamp|🌙|Holdlámpa|35|1
+lamp|🪔|Mécses|45|3
+window|🌤️|Napos ablak|0|1
+window|🦋|Pillangós ablak|25|1
+window|🌈|Szivárványablak|50|2
+wall|#ffe0f0|Rózsaszín|0|1
+wall|#e8dcff|Levendula|0|1
+wall|#d8f8ea|Menta|0|1
+wall|#fff4d9|Krém|0|1
+floor|#d9a98c|Fa|0|1
+floor|#c7b4f2|Lila|0|1
+floor|#a8e0c8|Zöld|0|1`.split('\n').map((l,i)=>{let[s,v,n,p,lv]=l.split('|');return{id:i,s,v,n,p:+p,lv:+lv}});
+let S=null,tab='',bath=0,saveOk=true,timer;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){saveOk=false}
+const fresh=(kind,name)=>{let s={kind,name,st:{h:70,c:70,b:70,e:80,g:100,l:60},stars:30,xp:0,level:1,days:1,day:today(),gift:'',care:0,sleep:false,own:[],eq:{},t:Date.now()};ITEMS.forEach(i=>{if(!i.p){s.own.push(i.id);if(s.eq[i.s]==null)s.eq[i.s]=i.id}});return s};
+function save(){if(!S)return;try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}let el=$('#saved');if(el)el.textContent=saveOk?'💾 Mentve '+new Date().toLocaleTimeString('hu-HU'):'⚠️ A mentés itt nem működik'}
+const add=(k,n)=>S.st[k]=Math.max(k=='e'?0:5,Math.min(100,S.st[k]+n));
+function tick(){if(!S)return;let m=(Date.now()-S.t)/60000;S.t=Date.now();if(S.day!==today()){S.day=today();S.days++}
+add('h',-m*.5);add('c',-m*.3);add('b',-m*.35);add('l',-m*.25);add('e',S.sleep?m*400:-m*.25);
+let s=S.st;add('g',Math.min(s.h,s.c)<25?-m*.2:m*.5)}
+const item=s=>ITEMS[S.eq[s]];
+function mood(){let s=S.st;return S.sleep?'sleep':s.h<35?'sad':s.e<30?'tired':Math.min(s.b,s.c,s.l)<30?'sad':'ok'}
+function turtle(kind,m,eq){const z=kind=='zizi',skin=z?'#b9ef9c':'#9fe8cf',W=s=>eq&&eq[s]!=null?ITEMS[eq[s]].v:null,tx=(x,y,f,v)=>v?`<text x="${x}" y="${y}" font-size="${f}" text-anchor="middle">${v}</text>`:'';
+const eye=x=>m=='sleep'||m=='joy'?`<path d="M${x-14} 92q14 ${m=='joy'?-18:14} 28 0" fill="none" stroke="#4a2d52" stroke-width="5" stroke-linecap="round"/>`:`<g class="eye"><circle cx="${x}" cy="90" r="17" fill="#3b2342"/><circle cx="${x+6}" cy="83" r="7" fill="#fff"/><circle cx="${x-6}" cy="97" r="3" fill="#fff"/>${m=='tired'?`<path d="M${x-19} 90a19 19 0 0 1 38 0z" fill="${skin}"/>`:''}</g>`;
+const mouth=m=='sad'?'M106 130q14-14 28 0':m=='sleep'||m=='tired'?'M113 123q7 6 14 0':'M103 118q17 22 34 0';
+let shell=z?['#ffb457','#ff7eb6','#7fd4ff']:['#e79bd6','#fff1a6','#b9a5ee'];
+return `<svg viewBox="0 0 240 250" width="100%"><ellipse cx="120" cy="175" rx="98" ry="64" fill="${shell[0]}" stroke="#a5618f" stroke-width="4"/><circle cx="45" cy="170" r="17" fill="${shell[1]}"/><circle cx="195" cy="170" r="17" fill="${shell[2]}"/><circle cx="62" cy="208" r="12" fill="${shell[2]}"/><circle cx="178" cy="208" r="12" fill="${shell[1]}"/>
+<g fill="${skin}"><ellipse cx="75" cy="228" rx="26" ry="17"/><ellipse cx="165" cy="228" rx="26" ry="17"/><ellipse cx="52" cy="163" rx="14" ry="27" transform="rotate(35 52 163)"/><ellipse cx="188" cy="163" rx="14" ry="27" transform="rotate(-35 188 163)"/></g>
+<ellipse cx="120" cy="184" rx="52" ry="48" fill="#fff0c9"/>${W('dress')?`<path d="M85 150h70l25 70q-60 22-120 0z" fill="${W('dress')}"/>`:''}
+<ellipse cx="120" cy="92" rx="74" ry="66" fill="${skin}"/>${eye(91)}${eye(149)}<g fill="#ff9ec4" opacity=".75"><ellipse cx="68" cy="117" rx="14" ry="9"/><ellipse cx="172" cy="117" rx="14" ry="9"/></g>${m=='open'?'<ellipse cx="120" cy="128" rx="21" ry="18" fill="#a03660"/><ellipse cx="120" cy="138" rx="12" ry="7" fill="#ff8fab"/>':`<path d="${mouth}" fill="none" stroke="#4a2d52" stroke-width="5" stroke-linecap="round"/>`}
+${W('glasses')?tx(120,111,80,W('glasses')):z&&m!='sleep'?'<g fill="#222" stroke="#222" stroke-width="5"><rect x="66" y="74" width="48" height="32" rx="14"/><rect x="126" y="74" width="48" height="32" rx="14"/><path d="M110 84h20"/></g><path d="M76 83l12-4M136 83l12-4" stroke="#fff" stroke-width="4"/>':''}
+${tx(120,45,62,W('hat'))}${tx(175,52,40,W('bow'))}${tx(75,240,36,W('shoes'))}${tx(165,240,36,W('shoes'))}${tx(42,200,34,W('shell'))}${tx(198,200,34,W('shell'))}${m=='sad'?tx(65,142,22,'💧'):''}</svg>`}
+function start(){$('#app').innerHTML=`<h1>🌸 TeknőCuki 🌸</h1><p class="card">Válaszd ki a teknősbarátodat!</p>${[['pille','Pille','Kicsit félénk és bújós'],['zizi','Zizi','Vagány és játékos']].map(([k,n,d])=>`<div class="card">${`<div style="width:190px;margin:auto">${turtle(k,'ok')}</div>`}<h2>${n}</h2><p>${d}</p><button onclick="nameIt('${k}','${n}')">Őt választom 💗</button></div>`).join('')}`}
+function nameIt(k,n){modal(`<h2>Mi legyen a neve?</h2><p><input id="nm" maxlength="12" value="${n}"></p><button onclick="S=fresh('${k}',$('#nm').value.replace(/[<>&]/g,'').trim()||'${n}');close_();main()">Kezdjük! 🐢</button>`)}
+function modal(h){clearInterval(timer);$('#box').innerHTML=h;$('#modal').style.display='flex'}
+function close_(){clearInterval(timer);$('#modal').style.display='none'}
+const X='<button onclick="close_();render()">✖ Bezárás</button>';
+function main(){$('#app').innerHTML=`<h1 id="ttl"></h1><div class="card" id="info"></div><div class="card" id="stats"></div><div id="room"></div><div class="row" id="nav">${[['food','🥕 Etetés'],['bath','🛁 Fürdés'],['play','🧸 Játék'],['sleep','🌙 Alvás'],['love','💗 Szeretgetés']].map(([k,n])=>`<button onclick="open_('${k}')">${n}</button>`).join('')}<button onclick="games()">🎮 Mini játékok</button><button onclick="shop(0)">🛍️ Bolt</button><button onclick="shop(1)">🏡 Szobám</button><button onclick="gift()">🎁 Napi ajándék</button></div><div class="card row" id="acts">Koppints egy gombra, vagy cirógasd meg a teknőst!</div><p id="saved" style="text-align:center;font-size:.75rem"></p>`;render()}
+function render(){if(!S||!$('#room'))return;$('#ttl').textContent=`🐢 ${S.name} 🌸`;
+$('#info').innerHTML=`⭐ ${S.stars} · 📅 ${S.days}. nap · 🏆 ${S.level}. szint (${S.xp}/${S.level*50} XP)`;
+$('#stats').innerHTML=[['h','🍓 Jóllakottság','#ff7597'],['c','🫧 Tisztaság','#6cc8f2'],['b','💗 Boldogság','#ff8ccb'],['e','⚡ Energia','#ffc543'],['g','❤️ Egészség','#f26464'],['l','🌸 Szeretet','#b98bea']].map(([k,n,c])=>`<div>${n} ${S.st[k]|0}%<div class="bar"><i style="width:${S.st[k]}%;background:${c}"></i></div></div>`).join('');
+let r=$('#room');if(!r.firstChild){r.innerHTML='<div id="deco"></div><div id="pet" onclick="pet()"></div><div id="over"></div><div id="say" hidden></div>'}
+r.style.background=item('wall').v;let d=(x,y,f,v)=>`<div class="d" style="left:${x}%;top:${y}px;font-size:${f}px">${v}</div>`;
+$('#deco').innerHTML=`<div style="position:absolute;top:35px;left:35%;width:30%;height:90px;border:7px solid #fff;border-radius:45px 45px 10px 10px;background:#bfe6ff;font-size:45px;text-align:center;line-height:76px">${S.sleep?'🌙':item('window').v}</div><div id="floor" style="position:absolute;top:260px;height:110px;background:${item('floor').v}"></div><div class="d" style="left:15%;top:310px;width:70%;height:50px;border-radius:50%;background:${item('rug').v}"></div><div class="d" style="left:2%;top:215px;width:36%;height:70px;border-radius:25px 25px 8px 8px;background:${item('bed').v}"><div style="width:45%;height:25px;margin:7px;background:#fff;border-radius:14px"></div></div>${d(83,210,55,item('plant').v)}${d(80,50,48,item('lamp').v)}${d(80,305,44,item('toy').v)}${d(7,55,30,'✨')}`;
+let m=mood();$('#pet').innerHTML=turtle(S.kind,S.joy>Date.now()&&!S.sleep?'joy':m,S.eq);
+$('#over').innerHTML=(S.sleep?`<div style="position:absolute;bottom:0;left:18%;width:64%;height:85px;background:${item('bed').v};border-radius:30px 30px 0 0;text-align:center;font-size:30px;z-index:2">💤 ☁️</div><div id="night"></div>${d(80,50,48,item('lamp').v)}`:'')+(bath?`<div id="tub">${['','🧼','🫧🫧🫧🫧','🚿💦'][bath]||''}<br>🦆</div>`:'');save()}
+function say(t){let e=$('#say');if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,2500)}
+function fx(c){for(let i=0;i<7;i++){let e=document.createElement('span');e.className='fx';e.textContent=c;e.style.left=10+Math.random()*75+'%';e.style.bottom=Math.random()*90+'px';e.style.animationDelay=i*.1+'s';$('#room').append(e);setTimeout(()=>e.remove(),2600)}}
+function anim(a){let p=$('#pet');p.className='';void p.offsetWidth;p.className=a;setTimeout(()=>p.className='',3000)}
+function xp(n){S.xp+=n;while(S.xp>=S.level*50){S.xp-=S.level*50;S.level++;S.stars+=30;say(`🎉 ${S.level}. szint! +30 ⭐ és új tárgyak!`);fx('🎉')}}
+function care(ch,icon,text,a='jump'){for(let k in ch)add(k,ch[k]);S.joy=Date.now()+2500;say(text);fx(icon);if(++S.care%10==0){S.stars+=15;say('🏅 Ügyes gondoskodás! +15 ⭐')}xp(8);render();anim(a);setTimeout(render,2600)}
+const ACTS={food:[['🥕 Répa',18],['🍓 Eper',12],['🍎 Alma',15],['🥬 Saláta',20],['🍌 Banán',16],['🧁 Muffin',10],['🍉 Dinnye',14]],play:[['⚽ Labda'],['🧸 Plüssmackó'],['🦘 Ugrálás','jump'],['💃 Táncolás','dance'],['🤝 Közös játék'],['🌀 Pörgés','spin',3],['💞 Szívecske-eső','dance',5]],love:[['✋ Simogatás'],['🤗 Ölelés'],['😘 Puszi'],['💬 Beszélgetés']]};
+function open_(k){bath=0;if(k=='sleep'){S.sleep=!S.sleep;render();say(S.sleep?'Jó éjt… 😴':'Jó reggelt! ☀️');$('#acts').textContent=S.sleep?'Alszik a takaró alatt, töltődik az energia. A 🌙 gombbal ébresztheted.':'Felébredt!';return}
+if(S.sleep){say('Pszt, alszik! Ébreszd a 🌙 gombbal.');return}
+if(k=='bath'){$('#acts').innerHTML=['🧼 Szappan','🫧 Habok','🚿 Öblítés','🧺 Törölköző'].map((n,i)=>`<button onclick="wash(${i})">${n}</button>`).join('');bath=4;render();say('Kezdjük a szappannal!');return}
+render();$('#acts').innerHTML=ACTS[k].map((a,i)=>`<button ${a[2]>S.level?'disabled':''} onclick="act('${k}',${i})">${a[0]}${a[2]>S.level?' 🔒'+a[2]+'. szint':''}</button>`).join('')}
+let step=0;
+function wash(i){if(S.sleep)return;if(i==0)step=0;if(i!=step){say('Sorrend: szappan, habok, öblítés, törölköző 🛁');return}step++;bath=i<3?i+1:0;if(i<3){render();fx('🫧')}else{step=0;care({c:70,b:10},'✨','Illatos és tiszta vagyok! 🥰','dance')}}
+function act(k,i){if(S.sleep){say('Pszt, alszik!');return}let[n,v]=ACTS[k][i],ic=n.split(' ')[0];
+if(k=='food'){if(S.st.h>95){say('Tele a pocakom! 😊');return}care({h:v,g:2},ic,'Nyam-nyam! Finom '+n.split(' ')[1].toLowerCase()+'!')}
+else if(k=='play'){if(S.st.e<15){say('Álmos vagyok… 🥱');return}care({b:15,e:-10,c:-4,h:-3},ic,pick(['Juhú!','Még egyszer!','De jó móka!']),v||pick(['jump','dance']))}
+else care({l:12,b:8},'💗',i==3?pick(['Te vagy a legjobb barátom!','Milyen volt a napod?','Szeretem a páncélomat!','Álmodtam egy óriás eperről!']):S.kind=='pille'?'Hihi… elpirultam 🙈':'Ez nagyon menő! 😎')}
+function pet(){if(S.sleep){say('Zzz… 💤');return}care({l:3,b:2},'💗',pick(['Hihi, csikis!','Szeretlek!','Még simizz!']))}
+function gift(){if(S.gift==today()){say('Holnap vár a következő ajándék! 🎁');return}S.gift=today();let n=20+S.level*5;S.stars+=n;render();fx('🎁');say(`Napi ajándék: +${n} ⭐`)}
+function shop(room){bath=0;let slots=Object.keys(SLOTS).filter((s,i)=>room?i>5:i<=7);modal(`<h2>${room?'🏡 Szobám':'🛍️ Bolt'} · ⭐ ${S.stars}</h2>${X}${slots.map(s=>`<h3>${SLOTS[s]}</h3><div class="grid">${ITEMS.filter(i=>i.s==s).map(i=>{let own=S.own.includes(i.id),on=S.eq[s]==i.id;return`<button class="${on?'ok':''}" ${!own&&S.level<i.lv?'disabled':''} onclick="buy(${i.id},${room})">${i.v[0]=='#'?`<span style="display:inline-block;width:28px;height:28px;border-radius:50%;background:${i.v}"></span>`:`<span style="font-size:28px">${i.v}</span>`}<br><small>${i.n}<br>${on?'✔ Használom':own?'Felveszem':S.level<i.lv?'🔒 '+i.lv+'. szint':i.p+' ⭐'}</small></button>`}).join('')}</div>`).join('')}`)}
+function buy(id,room){let i=ITEMS[id],top=$('#box').scrollTop;if(!S.own.includes(id)){if(S.stars<i.p){$('#box h2').textContent='Még kevés a csillag, játssz a mini játékokkal! ⭐';$('#box').scrollTop=0;return}S.stars-=i.p;S.own.push(id);S.eq[i.s]=id}else if(S.eq[i.s]==id&&['dress','bow','hat','glasses','shoes','shell'].includes(i.s))delete S.eq[i.s];else S.eq[i.s]=id;render();shop(room);$('#box').scrollTop=top}
+function games(){modal(`<h2>🎮 Mini játékok</h2><button onclick="memory()">🧠 Memória</button><button onclick="stars()">🌟 Csillaggyűjtő</button><button onclick="fruits()">🍇 Gyümölcspárosító</button><br>${X}`)}
+function win(n){clearInterval(timer);S.stars+=n;add('b',15);add('e',-6);xp(15);render();modal(`<h2>🎉 Szuper voltál!</h2><p style="font-size:2rem">+${n} ⭐</p><button onclick="games()">Újra játszom</button>${X}`)}
+function memory(){let c=mix([...'🐰🐱🐶🦊🐼🦄'].flatMap(a=>[a,a])),open=[],done=0,busy=0;modal(`<h2>🧠 Keresd a párokat!</h2><div class="grid g4">${c.map(()=>'<button>🌸</button>').join('')}</div>${X}`);let b=[...document.querySelectorAll('.g4 button')];b.forEach((e,i)=>e.onclick=()=>{if(busy||open.includes(i)||e.className)return;e.textContent=c[i];open.push(i);if(open.length<2)return;let[x,y]=open;if(c[x]==c[y]){b[x].className=b[y].className='ok';open=[];if(++done==6)win(20)}else{busy=1;setTimeout(()=>{b[x].textContent=b[y].textContent='🌸';open=[];busy=0},800)}})}
+function stars(){let n=0,t=25;modal(`<h2>🌟 Kapd el!</h2><p id="sc">25 mp</p><div id="sky"></div>${X}`);let k=0;timer=setInterval(()=>{let sky=$('#sky'),e=document.createElement('span');e.textContent='⭐';e.style.left=Math.random()*85+'%';e.onpointerdown=()=>{n++;e.remove();$('#sc').textContent=`${t} mp · ${n} ⭐`};e.onanimationend=()=>e.remove();sky.append(e);if(++k%2==0){$('#sc').textContent=`${--t} mp · ${n} ⭐`;if(t<=0)win(n)}},500)}
+function fruits(){const P=[['🍓','🔴'],['🍌','🟡'],['🥝','🟢'],['🫐','🔵'],['🍇','🟣'],['🍊','🟠']];let sel=null,done=0,L=mix([0,1,2,3,4,5]),R=mix([0,1,2,3,4,5]);modal(`<h2>🍇 Párosítsd a színnel!</h2><p>Előbb a gyümölcs, aztán a színe.</p><div class="grid g4" style="grid-template-columns:1fr 1fr">${L.map((v,i)=>`<button data-f="${v}">${P[v][0]}</button><button data-c="${R[i]}">${P[R[i]][1]}</button>`).join('')}</div>${X}`);document.querySelectorAll('.g4 button').forEach(e=>e.onclick=()=>{if(e.dataset.f){sel&&sel.classList.remove('sel');sel=e;e.classList.add('sel')}else if(sel){if(sel.dataset.f==e.dataset.c){sel.className=e.className='ok';sel.disabled=e.disabled=true;sel=null;if(++done==6)win(15)}else e.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],300)}})}
+
+let ac,mute=false,rub=0,stroke=0;
+function snd(...f){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();f.forEach((h,i)=>{let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.frequency.value=h;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.16)})}catch(e){}}
+function bit(x,y,c){let e=document.createElement('span');e.className='bit';e.textContent=c;e.style.left=x+(Math.random()*60-30)+'px';e.style.top=y+'px';document.body.append(e);setTimeout(()=>e.remove(),1000)}
+const over=(x,y)=>{let r=$('#pet').getBoundingClientRect();return x>r.left+20&&x<r.right-20&&y>r.top&&y<r.bottom};
+const face=m=>$('#pet').innerHTML=turtle(S.kind,m,S.eq);
+function drag(ev,icon,kind,i){ev.preventDefault();if(S.sleep){say('Pszt, alszik!');return}
+let g=document.createElement('div'),lx=ev.clientX,ly=ev.clientY,on=false;g.className='ghost';g.textContent=icon;document.body.append(g);
+const move=e=>{let x=e.clientX,y=e.clientY,o=over(x,y);g.style.left=x+'px';g.style.top=y+'px';
+if(kind=='food'&&o!=on){on=o;face(o?'open':mood());if(o)snd(500,700)}
+if(kind=='bath'&&o){rub+=Math.hypot(x-lx,y-ly);if(Math.random()<.25){bit(x,y,['🫧','🫧','💦','✨'][i]);snd(600+Math.random()*500)}if(rub>600){rub=0;wash(i);snd(523,659,784)}}
+lx=x;ly=y};
+const end=e=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);g.remove();if(e.type=='pointercancel'){render();return}
+let o=over(e.clientX,e.clientY);
+if(kind=='food'){if(o){let full=S.st.h>95;act('food',i);if(!full){$('#pet').className='chew';snd(200,260,200,260,520);for(let k=0;k<6;k++)setTimeout(()=>bit(e.clientX,e.clientY,icon),k*180)}}else render()}
+if(kind=='play'||kind=='love'){if(o||kind=='play'){act(kind,i);snd(523,784,1047)}}};
+move(ev);addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);rub=0}
+const open0=open_;open_=function(k){if(k=='sleep'||S.sleep){open0(k);snd(440,330);return}
+bath=k=='bath'?4:0;render();snd(660,880);let A=$('#acts');
+const D=(ic,n,i)=>`<button class="drag" aria-label="${n}" onpointerdown="drag(event,'${ic}','${k}',${i})">${ic}</button>`,T=(n,i)=>`<button onclick="act('${k}',${i});snd(523,784)">${n}</button>`;
+if(k=='food')A.innerHTML='<p style="width:100%">Húzd a falatot a teknőshöz! 👆</p>'+ACTS.food.map((a,i)=>D(a[0].split(' ')[0],a[0],i)).join('');
+if(k=='bath'){A.innerHTML='<p style="width:100%">Sorban húzd rá és dörzsöld: 🧼 🫧 🚿 🧺</p>'+['🧼','🫧','🚿','🧺'].map((c,i)=>D(c,c,i)).join('')}
+if(k=='play')A.innerHTML='<p style="width:100%">Dobd oda a játékot!</p>'+D('⚽','Labda',0)+D('🧸','Maci',1)+ACTS.play.map((a,i)=>i<2||a[2]>S.level?'':T(a[0],i)).join('');
+if(k=='love')A.innerHTML='<p style="width:100%">Simogasd az ujjaddal, vagy küldj puszit!</p>'+D('✋','Simogatás',0)+D('😘','Puszi',2)+T('🤗 Ölelés',1)+T('💬 Beszélgetés',3)};
+const render0=render;render=function(){render0();if(!$('#stats'))return;$('#stats').innerHTML=[['h','🍓','#ff7597','food'],['c','🫧','#6cc8f2','bath'],['b','💗','#ff8ccb','play'],['e','⚡','#ffc543','sleep'],['g','❤️','#f26464','food'],['l','🌸','#b98bea','love']].map(([k,ic,c,a])=>`<div onclick="open_('${a}')" class="${S.st[k]<35?'low':''}"><div class="ring" style="background:conic-gradient(${c} ${S.st[k]}%,#eee0f3 0)"><b>${ic}</b></div><small>${S.st[k]|0}%</small></div>`).join('')};
+const main0=main;main=function(){main0();$('#nav').innerHTML=[['🥕','Etetés',"open_('food')"],['🛁','Fürdés',"open_('bath')"],['🧸','Játék',"open_('play')"],['🌙','Alvás',"open_('sleep')"],['💗','Szeretet',"open_('love')"],['🎮','Minik','games()'],['🛍️','Bolt','shop(0)'],['🏡','Szoba','shop(1)'],['🎁','Ajándék','gift()'],['🔊','Hang','mute=!mute;this.firstChild.textContent=mute?\'🔇\':\'🔊\'']].map(([i,n,f])=>`<button onclick="${f}"><span>${i}</span>${n}</button>`).join('')};
+addEventListener('pointermove',e=>{let p=$('#pet');if(!p)return;let r=p.getBoundingClientRect();p.style.setProperty('--ex',Math.max(-5,Math.min(5,(e.clientX-r.left-r.width/2)/30))+'px');p.style.setProperty('--ey',Math.max(-4,Math.min(4,(e.clientY-r.top-r.height/3)/40))+'px');
+if(e.buttons&&!S.sleep&&!document.querySelector('.ghost')&&e.target.closest('#pet')){if(++stroke%6==0){bit(e.clientX,e.clientY,'💗');snd(700+stroke%5*60)}if(stroke>40){stroke=0;pet()}}});
+
+setInterval(()=>{if(!S||!S.sleep)return;tick();let d=$('#stats')&&$('#stats').children[3];if(!d)return;let v=S.st.e;d.className=v<35?'low':'';d.querySelector('.ring').style.background=`conic-gradient(#ffc543 ${v}%,#eee0f3 0)`;d.querySelector('small').textContent=(v|0)+'%'},200);
+const flat=turtle;turtle=function(k,m,eq){let defs='';
+const ball=c=>{let id='g'+c.slice(1);defs+=`<radialGradient id="${id}" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${c}"/><stop offset=".75" stop-color="${c}"/><stop offset="1" stop-color="#5b3a78"/></radialGradient>`;return`url(#${id})`};
+let v=flat(k,m,eq);['#b9ef9c','#9fe8cf','#ffb457','#ff7eb6','#7fd4ff','#e79bd6','#fff1a6','#b9a5ee','#fff0c9'].forEach(c=>{if(v.includes(`fill="${c}"`))v=v.split(`fill="${c}"`).join(`fill="${ball(c)}"`)});
+let plates=[[42,145],[198,145],[60,190],[180,190]].map(([x,y])=>`<path d="M${x-13} ${y}l7-11h12l7 11-7 11h-12z" fill="#fff5" stroke="#7b3f7a55" stroke-width="3"/>`).join('');
+v=v.replace('stroke-width="4"/>','stroke-width="4"/>'+plates);
+return v.replace(/(<svg[^>]*>)/,x=>x+`<defs>${defs}</defs><ellipse cx="120" cy="239" rx="98" ry="11" fill="#0003"/>`).replace('</svg>','<ellipse cx="88" cy="50" rx="24" ry="11" fill="#fff" opacity=".55" transform="rotate(-28 88 50)"/></svg>')};
+if(S){tick();main();say('Örülök, hogy visszajöttél! 💗')}else start();
+setInterval(()=>{if(S){tick();if($('#modal').style.display!='flex')render();else save()}},5000);
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);
+</script></body></html>
